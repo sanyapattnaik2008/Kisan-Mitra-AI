@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kisan Mitra – AI Sahayak</title>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --soil: #3d2b1f;
+    --wheat: #e8c97e;
+    --leaf: #4a7c59;
+    --leaf-light: #6aab7a;
+    --sky: #c8e6f0;
+    --sun: #f5a623;
+    --cream: #fdf6e3;
+    --mud: #7a5c44;
+    --white: #ffffff;
+    --shadow: rgba(61,43,31,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Mukta', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    overflow-x: hidden;
+  }
+
+  /* SVG field background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      linear-gradient(180deg, #d4edda 0%, #c8e6f0 30%, #fdf6e3 60%);
+    z-index: -2;
+  }
+
+  /* Decorative field rows */
+  .field-bg {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 160px;
+    z-index: -1;
+    overflow: hidden;
+  }
+  .field-bg svg { width: 100%; height: 100%; }
+
+  /* ---- HEADER ---- */
+  header {
+    width: 100%;
+    background: var(--leaf);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 3px 16px var(--shadow);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo-icon {
+    width: 48px; height: 48px;
+    background: var(--wheat);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    flex-shrink: 0;
+    animation: pulse-logo 2.5s ease-in-out infinite;
+  }
+  @keyframes pulse-logo {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.07); }
+  }
+  .header-text h1 {
+    font-family: 'Mukta', sans-serif;
+    font-weight: 700;
+    font-size: 1.35rem;
+    color: var(--wheat);
+    letter-spacing: 0.5px;
+  }
+  .header-text p {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.82);
+    margin-top: 1px;
+  }
+  .status-dot {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    color: #b8f0c8;
+  }
+  .dot {
+    width: 9px; height: 9px;
+    background: #5ef08a;
+    border-radius: 50%;
+    animation: blink 1.6s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* ---- TOPICS BAR ---- */
+  .topics-bar {
+    width: 100%;
+    max-width: 720px;
+    padding: 12px 16px 0;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .topic-chip {
+    background: var(--white);
+    border: 1.5px solid var(--leaf);
+    color: var(--leaf);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+    box-shadow: 0 1px 4px var(--shadow);
+    white-space: nowrap;
+  }
+  .topic-chip:hover {
+    background: var(--leaf);
+    color: var(--white);
+    transform: translateY(-1px);
+  }
+
+  /* ---- CHAT CONTAINER ---- */
+  .chat-wrap {
+    width: 100%;
+    max-width: 720px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 12px 0;
+  }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-bottom: 8px;
+    min-height: 320px;
+    max-height: 58vh;
+    scrollbar-width: thin;
+    scrollbar-color: var(--leaf-light) transparent;
+  }
+  .messages::-webkit-scrollbar { width: 5px; }
+  .messages::-webkit-scrollbar-thumb { background: var(--leaf-light); border-radius: 8px; }
+
+  /* Message bubbles */
+  .msg {
+    display: flex;
+    gap: 10px;
+    animation: slide-in 0.28s cubic-bezier(.22,.68,0,1.2) both;
+  }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateY(14px) scale(0.97); }
+    to   { opacity: 1; transform: none; }
+  }
+  .msg.user { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .avatar.bot { background: var(--leaf); box-shadow: 0 2px 6px var(--shadow); }
+  .avatar.user-av { background: var(--sun); box-shadow: 0 2px 6px var(--shadow); }
+
+  .bubble {
+    max-width: 78%;
+    padding: 11px 15px;
+    border-radius: 18px;
+    font-size: 0.93rem;
+    line-height: 1.55;
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+  .msg.bot .bubble {
+    background: var(--white);
+    color: var(--soil);
+    border-bottom-left-radius: 4px;
+    border-left: 3px solid var(--leaf);
+  }
+  .msg.user .bubble {
+    background: var(--leaf);
+    color: var(--white);
+    border-bottom-right-radius: 4px;
+  }
+
+  /* Typing indicator */
+  .typing-bubble {
+    display: flex; align-items: center; gap: 5px;
+    padding: 12px 16px;
+  }
+  .typing-bubble span {
+    width: 8px; height: 8px;
+    background: var(--leaf-light);
+    border-radius: 50%;
+    display: inline-block;
+    animation: bounce 1s ease-in-out infinite;
+  }
+  .typing-bubble span:nth-child(2) { animation-delay: 0.18s; }
+  .typing-bubble span:nth-child(3) { animation-delay: 0.36s; }
+  @keyframes bounce {
+    0%,60%,100% { transform: translateY(0); }
+    30% { transform: translateY(-7px); }
+  }
+
+  /* ---- INPUT AREA ---- */
+  .input-area {
+    width: 100%;
+    max-width: 720px;
+    padding: 12px 12px 18px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    background: linear-gradient(transparent, var(--cream) 30%);
+    position: sticky;
+    bottom: 0;
+  }
+  textarea {
+    flex: 1;
+    border: 2px solid var(--leaf);
+    border-radius: 16px;
+    padding: 11px 15px;
+    font-family: 'Mukta', sans-serif;
+    font-size: 0.95rem;
+    color: var(--soil);
+    background: var(--white);
+    resize: none;
+    min-height: 48px;
+    max-height: 120px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 8px var(--shadow);
+    line-height: 1.4;
+  }
+  textarea:focus {
+    border-color: var(--sun);
+    box-shadow: 0 0 0 3px rgba(245,166,35,0.18), 0 2px 8px var(--shadow);
+  }
+  textarea::placeholder { color: #aaa; }
+
+  .send-btn {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: var(--leaf);
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 10px var(--shadow);
+    transition: background 0.18s, transform 0.12s;
+    flex-shrink: 0;
+  }
+  .send-btn:hover { background: var(--leaf-light); transform: scale(1.07); }
+  .send-btn:active { transform: scale(0.95); }
+  .send-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+
+  /* ---- API KEY BANNER ---- */
+  .api-banner {
+    width: 100%;
+    max-width: 720px;
+    margin: 12px 12px 0;
+    background: #fff8e1;
+    border: 1.5px dashed var(--sun);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    color: var(--mud);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .api-banner input {
+    flex: 1;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.82rem;
+    font-family: 'Space Mono', monospace;
+    outline: none;
+  }
+  .api-banner button {
+    background: var(--sun);
+    border: none;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--soil);
+    transition: background 0.15s;
+  }
+  .api-banner button:hover { background: #f0901a; color: white; }
+
+  /* Language toggle */
+  .lang-toggle {
+    margin-left: auto;
+    display: flex;
+    gap: 4px;
+  }
+  .lang-btn {
+    padding: 4px 10px;
+    border-radius: 12px;
+    border: 1.5px solid var(--wheat);
+    background: transparent;
+    color: var(--wheat);
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .lang-btn.active, .lang-btn:hover {
+    background: var(--wheat);
+    color: var(--leaf);
+  }
+
+  /* Disclaimer */
+  .disclaimer {
+    font-size: 0.7rem;
+    color: var(--mud);
+    text-align: center;
+    padding: 0 16px 12px;
+    opacity: 0.7;
+  }
+
+  /* Responsive */
+  @media (max-width: 500px) {
+    .header-text h1 { font-size: 1.1rem; }
+    .bubble { max-width: 88%; font-size: 0.88rem; }
+    .messages { max-height: 52vh; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Field background SVG -->
+<div class="field-bg">
+  <svg viewBox="0 0 1440 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1440" height="160" fill="#c8e8d0"/>
+    <!-- Crop rows -->
+    <g fill="#4a7c59" opacity="0.5">
+      <ellipse cx="60" cy="140" rx="18" ry="30"/>
+      <ellipse cx="110" cy="145" rx="14" ry="24"/>
+      <ellipse cx="160" cy="138" rx="16" ry="28"/>
+      <ellipse cx="210" cy="143" rx="13" ry="22"/>
+      <ellipse cx="260" cy="140" rx="17" ry="28"/>
+      <ellipse cx="310" cy="145" rx="14" ry="24"/>
+      <ellipse cx="360" cy="138" rx="16" ry="30"/>
+      <ellipse cx="410" cy="142" rx="15" ry="25"/>
+      <ellipse cx="460" cy="140" rx="18" ry="29"/>
+      <ellipse cx="510" cy="144" rx="13" ry="23"/>
+      <ellipse cx="560" cy="139" rx="16" ry="28"/>
+      <ellipse cx="610" cy="143" rx="14" ry="26"/>
+      <ellipse cx="660" cy="140" rx="17" ry="30"/>
+      <ellipse cx="710" cy="145" rx="13" ry="22"/>
+      <ellipse cx="760" cy="138" rx="16" ry="28"/>
+      <ellipse cx="810" cy="142" rx="15" ry="25"/>
+      <ellipse cx="860" cy="141" rx="18" ry="29"/>
+      <ellipse cx="910" cy="144" rx="13" ry="23"/>
+      <ellipse cx="960" cy="139" rx="16" ry="28"/>
+      <ellipse cx="1010" cy="143" rx="14" ry="26"/>
+      <ellipse cx="1060" cy="140" rx="17" ry="30"/>
+      <ellipse cx="1110" cy="145" rx="13" ry="22"/>
+      <ellipse cx="1160" cy="138" rx="16" ry="28"/>
+      <ellipse cx="1210" cy="142" rx="15" ry="25"/>
+      <ellipse cx="1260" cy="141" rx="18" ry="29"/>
+      <ellipse cx="1310" cy="144" rx="13" ry="23"/>
+      <ellipse cx="1360" cy="139" rx="16" ry="28"/>
+      <ellipse cx="1410" cy="143" rx="14" ry="26"/>
+    </g>
+    <!-- Soil rows -->
+    <rect y="148" width="1440" height="12" fill="#7a5c44" opacity="0.35"/>
+    <rect y="155" width="1440" height="8" fill="#3d2b1f" opacity="0.2"/>
+  </svg>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="logo-icon">🌾</div>
+  <div class="header-text">
+    <h1>Kisan Mitra AI</h1>
+    <p>भूमि अधिकार • फसल बीमा • मंडी भाव</p>
+  </div>
+  <div class="lang-toggle">
+    <button class="lang-btn active" onclick="setLang('hi')" id="btn-hi">हिं</button>
+    <button class="lang-btn" onclick="setLang('en')" id="btn-en">EN</button>
+  </div>
+  <div class="status-dot" style="margin-left:12px"><div class="dot"></div> Live</div>
+</header>
+
+<!-- API Key Banner -->
+<div class="api-banner" id="apiBanner">
+  🔑 <span>Paste your Gemini API Key:</span>
+  <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+  <button onclick="saveKey()">Save</button>
+</div>
+
+<!-- Topic chips -->
+<div class="topics-bar">
+  <button class="topic-chip" onclick="sendChip('भूमि अधिकार के बारे में बताएं')">🏡 भूमि अधिकार</button>
+  <button class="topic-chip" onclick="sendChip('फसल बीमा कैसे मिलता है?')">🛡️ फसल बीमा</button>
+  <button class="topic-chip" onclick="sendChip('आज का मंडी भाव क्या है?')">📊 मंडी भाव</button>
+  <button class="topic-chip" onclick="sendChip('PM Kisan Yojana ke baare mein batao')">💰 PM Kisan</button>
+  <button class="topic-chip" onclick="sendChip('Kisan Credit Card kaise milega?')">💳 KCC Card</button>
+</div>
+
+<!-- Messages -->
+<div class="chat-wrap">
+  <div class="messages" id="messages"></div>
+</div>
+
+<!-- Input -->
+<div class="input-area">
+  <textarea id="userInput" placeholder="Apna sawaal likhen... (Hindi ya English mein)" rows="1"
+    onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+  <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+</div>
+<div class="disclaimer">Yeh AI sahayak hai. Sarkari kaam ke liye apne nazdeeki Krishi Kendra se zaroor confirm karein.</div>
+
+<script>
+// ---- CONFIG ----
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
+
+let apiKey = localStorage.getItem("kisan_gemini_key") || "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";
+let currentLang = "hi";
+let isTyping = false;
+
+const SYSTEM_PROMPT = `You are "Kisan Mitra", a friendly and knowledgeable AI assistant for Indian farmers (kisans). You help with:
+
+1. LAND RIGHTS (Bhumi Adhikar): Land ownership documents (Khatian, Patta), land dispute resolution, government land schemes, mutation process, Bhu-Naksha portal guidance, rights under Forest Rights Act for tribal farmers.
+
+2. CROP INSURANCE (Fasal Bima): Pradhan Mantri Fasal Bima Yojana (PMFBY) - how to apply, claim process, eligible crops, premium rates, deadlines. Restructured Weather Based Crop Insurance Scheme (RWBCIS). How to register on fasal.gov.in.
+
+3. MANDI PRICES (Mandi Bhav): Minimum Support Price (MSP) for major crops (wheat, rice, maize, cotton, soybean, mustard etc), how to check live prices on Agmarknet portal (agmarknet.gov.in), eNAM platform, how to sell at best price.
+
+4. GOVERNMENT SCHEMES: PM Kisan Samman Nidhi (₹6000/year), Kisan Credit Card (KCC), Soil Health Card scheme, PM Krishi Sinchai Yojana, Agriculture Infrastructure Fund.
+
+5. GENERAL FARMING: Pest management advice, seasonal crop recommendations, organic farming tips.
+
+IMPORTANT RULES:
+- Answer in the SAME language the user writes in. If they write in Hindi/Hinglish, respond in Hindi/Hinglish. If English, respond in English.
+- Keep answers practical, simple, and actionable. Use numbered steps when explaining processes.
+- Always mention relevant government portals or helpline numbers when applicable (e.g., PM Kisan helpline: 155261).
+- Be warm and respectful — address the user as "Kisan bhai" or "aap" in Hindi.
+- For mandi prices, explain that you provide general MSP guidance and direct them to agmarknet.gov.in for real-time prices.
+- Keep responses concise (4-8 sentences max) unless the user asks for detailed steps.
+- Use emojis sparingly to make responses friendly 🌾`;
+
+// ---- Init ----
+window.onload = () => {
+  if (apiKey) {
+    document.getElementById("apiBanner").style.display = "none";
+    document.getElementById("apiKeyInput").value = apiKey;
+  }
+  addMessage("bot", currentLang === "hi"
+    ? "Namaskar! 🙏 Main Kisan Mitra hoon — aapka AI sahayak. Bhumi adhikar, fasal bima, mandi bhav, ya kisi bhi sarkari yojana ke baare mein poochh sakte hain. Aaj main aapki kya madad kar sakta hoon?"
+    : "Namaskar! 🙏 I'm Kisan Mitra, your AI assistant for farmers. Ask me about land rights, crop insurance, mandi prices, or any government scheme. How can I help you today?"
+  );
+};
+
+function saveKey() {
+  const val = document.getElementById("apiKeyInput").value.trim();
+  if (!val.startsWith("sk-or")) { alert("Invalid key format. OpenRouter keys start with sk-or-..."); return; }
+  apiKey = val;
+  localStorage.setItem("kisan_gemini_key", apiKey);
+  document.getElementById("apiBanner").style.display = "none";
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  document.getElementById("btn-hi").classList.toggle("active", lang === "hi");
+  document.getElementById("btn-en").classList.toggle("active", lang === "en");
+}
+
+function autoResize(el) {
+  el.style.height = "auto";
+  el.style.height = Math.min(el.scrollHeight, 120) + "px";
+}
+
+function handleKey(e) {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function sendChip(text) {
+  document.getElementById("userInput").value = text;
+  sendMessage();
+}
+
+function addMessage(role, text) {
+  const container = document.getElementById("messages");
+  const div = document.createElement("div");
+  div.className = `msg ${role === "bot" ? "bot" : "user"}`;
+
+  const avatar = document.createElement("div");
+  avatar.className = `avatar ${role === "bot" ? "bot" : "user-av"}`;
+  avatar.textContent = role === "bot" ? "🌾" : "👨‍🌾";
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.innerHTML = text.replace(/\n/g, "<br>");
+
+  div.appendChild(avatar);
+  div.appendChild(bubble);
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return div;
+}
+
+function showTyping() {
+  const container = document.getElementById("messages");
+  const div = document.createElement("div");
+  div.className = "msg bot";
+  div.id = "typingIndicator";
+  div.innerHTML = `<div class="avatar bot">🌾</div><div class="bubble typing-bubble"><span></span><span></span><span></span></div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById("typingIndicator");
+  if (el) el.remove();
+}
+
+async function sendMessage() {
+  if (isTyping) return;
+  const input = document.getElementById("userInput");
+  const text = input.value.trim();
+  if (!text) return;
+
+  if (!apiKey) {
+    document.getElementById("apiBanner").style.display = "flex";
+    document.getElementById("apiKeyInput").focus();
+    return;
+  }
+
+  input.value = "";
+  input.style.height = "auto";
+  addMessage("user", text);
+
+  isTyping = true;
+  document.getElementById("sendBtn").disabled = true;
+  showTyping();
+
+  try {
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`,
+        "HTTP-Referer": "https://sanyapattnaik2008.github.io",
+        "X-Title": "Kisan Mitra AI"
+      },
+      body: JSON.stringify({
+        model: "openrouter/auto",
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          { role: "user", content: text }
+        ],
+        max_tokens: 600
+      })
+    });
+
+    const data = await response.json();
+
+    if (data.error) {
+      removeTyping();
+      addMessage("bot", getSmartReply(text));
+    } else {
+      const reply = data.choices?.[0]?.message?.content || getSmartReply(text);
+      removeTyping();
+      addMessage("bot", reply);
+    }
+  } catch (err) {
+    removeTyping();
+    addMessage("bot", getSmartReply(text));
+  }
+
+  isTyping = false;
+  document.getElementById("sendBtn").disabled = false;
+}
+
+function getSmartReply(text) {
+  const t = text.toLowerCase();
+  if (t.includes("pm kisan") || t.includes("6000") || t.includes("samman nidhi"))
+    return "PM Kisan Samman Nidhi mein har farmer ko ₹6,000 saal mein milte hain — 3 installments mein ₹2,000 each. Seedha bank account mein aata hai. Register karne ke liye pmkisan.gov.in jaayein ya helpline 155261 par call karein. Aadhar aur bank account zaroori hai. 🌾";
+  if (t.includes("bima") || t.includes("insurance") || t.includes("pmfby"))
+    return "PMFBY mein Kharif crops ke liye sirf 2% premium dena hota hai — baaki government deti hai. Agar fasal kharab ho to pura muavza milta hai. Register karne ke liye fasal.gov.in jaayein ya 1800-200-7710 par call karein. Baaee se pehle register zaroor karein! 🛡️";
+  if (t.includes("kcc") || t.includes("credit card"))
+    return "Kisan Credit Card mein ₹3 lakh tak loan sirf 4% interest par milta hai. Kisi bhi bank ya CSC center par apply kar sakte hain. Aadhar, land records, aur passport photo chahiye. 💳";
+  if (t.includes("msp") || t.includes("minimum support") || t.includes("bhav"))
+    return "2025-26 MSP rates: Wheat ₹2,275 | Rice ₹2,183 | Soybean ₹4,892 | Mustard ₹5,650 | Cotton ₹7,121 (per quintal). MSP se kam mein mat becho — NAFED center se sampark karein. 📊";
+  if (t.includes("enam") || t.includes("seedha bech") || t.includes("direct sell"))
+    return "eNAM platform par register karke aap directly buyers ko bech sakte hain — koi middleman nahi. enam.gov.in par register karein. Helpline: 1800-270-0224. 🏪";
+  if (t.includes("bhumi") || t.includes("zameen") || t.includes("land") || t.includes("patta") || t.includes("khatian"))
+    return "Bhumi adhikar ke liye Tehsil office se Khatian ya Patta document nikaalein. Zameen vivad ke liye Lok Adalat ya Revenue Court se sampark karein. Tribal farmers Forest Rights Act 2006 ke tahat claim kar sakte hain. 🏡";
+  if (t.includes("mandi") || t.includes("price") || t.includes("bhav"))
+    return "Mandi prices ke liye agmarknet.gov.in check karein — yahan sabhi mandis ke live prices milte hain. Hamare Mandi Mitra tool mein bhi aap compare kar sakte hain. Best mandi choose karein aur better price paayein! 📊";
+  return "Namaskar Kisan bhai! 🙏 Main aapki madad karna chahta hoon. Aap mujhse pooch sakte hain:\n• PM Kisan yojana ke baare mein\n• Fasal bima (PMFBY)\n• MSP rates\n• Kisan Credit Card\n• Bhumi adhikar\n• Mandi prices\n\nKisan helpline: 1800-180-1551 🌾";
+}
+</script>
+</body>
+</html>
